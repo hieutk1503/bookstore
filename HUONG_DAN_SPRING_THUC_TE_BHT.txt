@@ -1,0 +1,316 @@
+HƯỚNG DẪN SPRING THỰC TẾ VỚI DỰ ÁN BHT-BOOKSTORE
+Dành cho người mới bắt đầu (chưa biết gì về Spring)
+
+============================================================
+0) MỤC TIÊU TÀI LIỆU NÀY
+============================================================
+- Giúp bạn hiểu Spring bằng chính dự án BHT-Bookstore.
+- Học theo cách "nhìn code thật, hiểu việc thật", không học lý thuyết suông.
+- Sau khi học xong file này, bạn có thể:
+  + Đọc được flow 1 request từ giao diện -> database.
+  + Hiểu các thành phần chính: Controller, Service, Repository, Entity.
+  + Tự sửa được các chức năng cơ bản (đăng nhập, giỏ hàng, đặt hàng).
+
+
+============================================================
+1) NHÌN TỔNG QUAN DỰ ÁN NÀY DÙNG GÌ
+============================================================
+Dự án này là Spring Boot web app, dùng:
+- Java 17
+- Spring Boot
+- Spring MVC (xử lý request web)
+- Spring Data JPA (làm việc với database qua Entity/Repository)
+- Thymeleaf (render giao diện HTML từ server)
+- Session (lưu thông tin đăng nhập, giỏ hàng tạm thời)
+
+Cấu trúc thư mục quan trọng:
+- src/main/java/com/bht/bookstore/controller
+  + Nhận request từ trình duyệt, trả về trang HTML hoặc redirect.
+- src/main/java/com/bht/bookstore/service
+  + Chứa business logic.
+- src/main/java/com/bht/bookstore/repository
+  + Truy vấn DB.
+- src/main/java/com/bht/bookstore/entity
+  + Mô tả bảng dữ liệu (User, Book, Order...).
+- src/main/resources/templates
+  + File HTML Thymeleaf.
+- src/main/resources/data.sql
+  + Dữ liệu seed mẫu.
+
+
+============================================================
+2) REQUEST ĐI NHƯ THẾ NÀO? (TỪ A->Z)
+============================================================
+Ví dụ bạn mở URL /shop:
+1. Browser gửi GET /shop.
+2. Spring tìm method có @GetMapping("/shop") trong BookController.
+3. BookController gọi BookService để lấy danh sách sách.
+4. BookService gọi Repository lấy dữ liệu DB.
+5. Controller đưa dữ liệu vào Model (model.addAttribute(...)).
+6. Controller return "shop" -> Thymeleaf render templates/shop.html.
+7. HTML trả về browser.
+
+Cần nhớ:
+- Controller là cửa vào.
+- Service là nơi xử lý logic.
+- Repository là nơi "nói chuyện" với DB.
+
+
+============================================================
+3) CONTROLLER LÀ GÌ?
+============================================================
+Trong dự án:
+- HomeController: trang chủ.
+- BookController: shop, chi tiết sách, danh mục.
+- AuthController: đăng nhập, đăng ký, đăng xuất.
+- CartController: thêm giỏ, cập nhật giỏ, checkout.
+- ProfileController: thông tin cá nhân, đổi mật khẩu.
+
+Các annotation bạn gặp:
+- @Controller: đánh dấu class xử lý web.
+- @GetMapping(...): xử lý request GET.
+- @PostMapping(...): xử lý request POST.
+- @RequestParam(...): lấy tham số từ form/query.
+
+Ví dụ:
+- @GetMapping("/book-details") + @RequestParam("id")
+  => URL dạng /book-details?id=978...
+
+
+============================================================
+4) SERVICE LÀ GÌ?
+============================================================
+Service là "bộ não nghiệp vụ", ví dụ:
+- UserService.login(...)
+  + Kiểm tra username/phone/email.
+  + Kiểm tra mật khẩu.
+- CartService.addToCart(...)
+  + Nếu sách đã có trong giỏ -> tăng số lượng.
+  + Nếu chưa có -> thêm mới.
+- OrderService.createOrder(...)
+  + Kiểm tra giỏ hàng.
+  + Kiểm tra tồn kho.
+  + Tạo Order và OrderDetail.
+  + Trừ tồn kho sách.
+  + Xóa giỏ hàng.
+
+Tại sao tách Service?
+- Để Controller gọn.
+- Để tái sử dụng logic.
+- Để test dễ hơn.
+
+
+============================================================
+5) REPOSITORY LÀ GÌ?
+============================================================
+Repository trong dự án là interface JPA, ví dụ:
+- UserRepository
+- BookRepository
+- OrderRepository
+- OrderDetailRepository
+
+Bạn không cần viết SQL thủ công cho các hàm có sẵn:
+- findById(...)
+- save(...)
+- existsBy...
+
+Spring Data có thể tự tạo query từ tên hàm:
+- findByUsernameAndStatus(...)
+- findByEmailAndStatus(...)
+
+
+============================================================
+6) ENTITY LÀ GÌ?
+============================================================
+Entity là class map với bảng DB:
+- User <-> users
+- Book <-> books
+- Order <-> orders
+- OrderDetail <-> order_details (tùy tên bảng thực tế)
+
+Entity giúp bạn thao tác dữ liệu bằng object Java thay vì SQL raw.
+Bạn cần hiểu:
+- Khóa chính (@Id)
+- Quan hệ (ManyToOne, OneToMany, ...)
+- Kiểu dữ liệu mapping.
+
+
+============================================================
+7) THYMELEAF (HTML CÓ DỮ LIỆU ĐỘNG) LÀ GÌ?
+============================================================
+Trong templates, bạn sẽ thấy:
+- th:text="${book.bookTitle}"  -> in text
+- th:href="@{/book-details(id=${book.isbn})}" -> tạo URL
+- th:each="book : ${books}" -> loop danh sách
+- th:if="${session.Username != null}" -> hiện/ẩn theo điều kiện
+
+Ý nghĩa:
+- Server render HTML có sẵn dữ liệu rồi mới gửi về browser.
+- Khác với React/Vue ở chỗ logic nhiều hơn ở server side.
+
+
+============================================================
+8) SESSION TRONG DỰ ÁN NÀY
+============================================================
+Dự án này đang dùng session để lưu:
+- Username
+- DisplayName
+- Role
+- cart (danh sách CartItem)
+
+Nơi set session:
+- AuthController sau khi đăng nhập thành công.
+
+Nơi đọc session:
+- Header (hiện user, số lượng giỏ hàng)
+- CartController (thêm/xóa/cập nhật giỏ)
+- Các trang Thymeleaf (th:if theo session)
+
+Cần chú ý:
+- Session phù hợp app nhỏ.
+- Với app lớn, cần quản lý session chặt chẽ hơn.
+
+
+============================================================
+9) ĐĂNG NHẬP VÀ PHÂN QUYỀN ĐANG Ở MỨC NÀO?
+============================================================
+Dự án đã có:
+- Đăng nhập, đăng ký, đăng xuất.
+- Password encoder (BCrypt) trong SecurityConfig.
+- Role có lưu trong DB (1 admin, 2 staff, 3 member).
+- Phân quyền chủ yếu đang làm bằng session + điều kiện giao diện/controller.
+
+Dự án chưa đầy đủ:
+- Chưa thấy route authorization rõ ràng bằng Spring Security
+  (kiểu hasRole("ADMIN"), antMatchers/requestMatchers,...).
+
+=> Nghĩa là bạn đã có "phân quyền cơ bản", nhưng chưa phải "bảo mật chuẩn framework" đầy đủ.
+
+
+============================================================
+10) FLOW THỰC TẾ BẠN NÊN HỌC ĐẦU TIÊN
+============================================================
+FLOW 1: Đăng nhập
+- Form sign.html POST lên /sign-in
+- AuthController.signIn()
+- UserService.login()
+- Lưu session
+- Redirect về /
+
+FLOW 2: Thêm giỏ hàng
+- Nút "Thêm vào giỏ" POST /cart/add
+- CartController.addToCart()
+- CartService.addToCart()
+- Redirect /cart
+
+FLOW 3: Đặt hàng
+- Nhấn "Tạo đơn hàng" POST /cart/checkout
+- CartController.checkout()
+- OrderService.createOrder()
+- Tạo Order + OrderDetail + cập nhật tồn kho
+- Báo thành công/thất bại
+
+
+============================================================
+11) CÁC THỨ BẠN NÊN TỰ THỰC HÀNH (RẤT QUAN TRỌNG)
+============================================================
+Bài 1 (dễ):
+- Thêm thông báo "Bạn cần đăng nhập để mua hàng" rõ ràng hơn trên /shop.
+
+Bài 2 (dễ):
+- Ở cart, nếu giỏ trống thì hiện text "Chưa có sản phẩm nào".
+
+Bài 3 (trung bình):
+- Thêm validate số lượng mua không vượt quá tồn kho ngay tại lúc update giỏ.
+
+Bài 4 (trung bình):
+- Tạo trang "Lịch sử đơn hàng của tôi" cho user đăng nhập.
+
+Bài 5 (khó hơn):
+- Tách phân quyền admin/member bằng Spring Security route-based authorization.
+
+
+============================================================
+12) NHỮNG KHÁI NIỆM SPRING BẠN CẦN NẮM DẦN
+============================================================
+1. Dependency Injection (DI)
+- Spring tự tạo object và "bơm" vào class cho bạn.
+- Ví dụ @RequiredArgsConstructor + final fields.
+
+2. Bean
+- Object do Spring quản lý.
+- Ví dụ PasswordEncoder trong SecurityConfig (@Bean).
+
+3. MVC
+- Model: dữ liệu gửi ra view.
+- View: Thymeleaf HTML.
+- Controller: nhận request, điều hướng.
+
+4. Transaction
+- OrderService.createOrder() có @Transactional
+- Nếu lỗi giữa chừng, có thể rollback giúp giữ dữ liệu nhất quán.
+
+
+============================================================
+13) GỢI Ý LỘ TRÌNH HỌC 14 NGÀY CHO BẠN
+============================================================
+Ngày 1-2:
+- Đọc Controller + mở từng URL trên browser.
+
+Ngày 3-4:
+- Đọc Service, vẽ sơ đồ flow đăng nhập/giỏ hàng/đặt hàng.
+
+Ngày 5-6:
+- Đọc Entity + Repository, đối chiếu với bảng trong DB.
+
+Ngày 7:
+- Tự viết 1 chức năng nhỏ (VD: tìm đơn hàng theo mã).
+
+Ngày 8-10:
+- Học validation, exception handling, message hiển thị.
+
+Ngày 11-12:
+- Học Spring Security route authorization.
+
+Ngày 13-14:
+- Refactor code + viết test cơ bản cho service.
+
+
+============================================================
+14) MẸO HỌC NHANH CHO NGƯỜI MỚI
+============================================================
+- Luôn bắt đầu bằng 1 use-case cụ thể (VD: bấm nút mua hàng xảy ra gì?).
+- Debug bằng print log/IDE breakpoint tại Controller -> Service -> Repository.
+- Mỗi ngày sửa 1 thay đổi nhỏ rồi chạy lại app.
+- Không học quá nhiều lý thuyết một lúc.
+- Kinh nghiệm thực tế quan trọng hơn học thuộc.
+
+
+============================================================
+15) BẢN ĐỒ "KHI BỊ RỐI"
+============================================================
+Nếu bị rối, làm theo thứ tự:
+1. Xác định URL đang gọi.
+2. Tìm method @GetMapping/@PostMapping tương ứng.
+3. Xem nó gọi Service nào.
+4. Xem Service gọi Repository nào.
+5. Kiểm tra dữ liệu Model/session đổ ra View.
+6. Nếu lỗi DB, xem Entity mapping và data.sql.
+
+Chỉ cần theo đúng 6 bước này, bạn sẽ đọc được 80% project Spring MVC cơ bản.
+
+
+============================================================
+KẾT LUẬN
+============================================================
+Bạn không cần "giỏi Java" mới học được Spring.
+Với dự án này, bạn đã có sẵn một bài tập thực chiến rất tốt:
+- Đăng nhập
+- Phân vai trò
+- Giỏ hàng
+- Đặt hàng
+- Quản lý profile
+
+Hãy học theo use-case, sửa nhỏ mỗi ngày, bạn sẽ lên rất nhanh.
+
+Chúc bạn học tốt!

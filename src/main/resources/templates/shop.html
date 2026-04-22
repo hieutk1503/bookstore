@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Cửa hàng - BHT Bookstore</title>
+    <link rel="icon" href="/img/favicon.png" />
+    <link href="https://fonts.googleapis.com/css?family=Titillium+Web:400,200,300,700,600" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css?family=Roboto+Condensed:400,700,300" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css?family=Raleway:400,100" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/Home/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/Admin-LTE/plugins/fontawesome-free/css/all.min.css}">
+    <link rel="stylesheet" th:href="@{/Home/css/owl.carousel.css}">
+    <link rel="stylesheet" th:href="@{/Home/css/ustora-style.css}">
+    <link rel="stylesheet" th:href="@{/Home/css/responsive.css}">
+    <style>
+    .form-search {
+        height: 120px; display: flex; align-items: center; justify-content: center;
+    }
+    .form-search input, .form-search .btn {
+        font-size: inherit; font-family: inherit; padding: 8px; border: 1px solid #ccc;
+    }
+    .form-search input {
+        width: 100%; border-top-left-radius: 8px; border-bottom-left-radius: 8px; outline: none;
+    }
+    .form-search .btn {
+        background-color: #428bca; color: white; padding: 8px 16px; border-radius: 0;
+        border-top-right-radius: 8px; border-bottom-right-radius: 8px;
+    }
+    .form-search .btn:hover { opacity: 0.7; }
+    </style>
+</head>
+
+<body>
+    <div th:replace="~{fragments/header :: header}"></div>
+
+    <div class="single-product-area">
+        <div class="zigzag-bottom"></div>
+        <div class="container">
+            <div class="row">
+                <div class="col-md-3 col-sm-6" th:each="book : ${books}">
+                    <div class="single-shop-product">
+                        <div class="product-upper">
+                            <img th:src="${book.thumbnail}" style="height: 320px">
+                        </div>
+                        <h2><a th:href="@{/book-details(id=${book.isbn})}" th:text="${book.bookTitle}">Book</a></h2>
+                        <div class="product-carousel-price">
+                            <ins th:text="${#numbers.formatInteger(book.price, 1, 'POINT')} + ' ₫'">0 ₫</ins>
+                        </div>
+                        <div class="product-option-shop">
+                            <form th:if="${session.Username != null}" th:action="@{/cart/add}" method="post" style="display:inline;">
+                                <input type="hidden" name="id" th:value="${book.isbn}">
+                                <button type="submit" class="add_to_cart_button" style="border:none;">
+                                    <i class="fas fa-cart-plus"></i>
+                                </button>
+                            </form>
+                            <a class="add_to_cart_button" th:if="${session.Username == null}" th:href="@{/sign}">Đăng nhập để mua</a>
+                            <a class="add_to_cart_button" th:href="@{/book-details(id=${book.isbn})}">Chi tiết</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

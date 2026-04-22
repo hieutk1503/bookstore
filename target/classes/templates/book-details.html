@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Chi tiết sách - BHT Bookstore</title>
+    <link rel="icon" href="/img/favicon.png" />
+    <link href="https://fonts.googleapis.com/css?family=Titillium+Web:400,200,300,700,600" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css?family=Roboto+Condensed:400,700,300" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css?family=Raleway:400,100" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/Home/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/Admin-LTE/plugins/fontawesome-free/css/all.min.css}">
+    <link rel="stylesheet" th:href="@{/Home/css/owl.carousel.css}">
+    <link rel="stylesheet" th:href="@{/Home/css/ustora-style.css}">
+    <link rel="stylesheet" th:href="@{/Home/css/responsive.css}">
+    <style>
+    .form-search {
+        height: 120px; display: flex; align-items: center; justify-content: center;
+    }
+    .form-search input, .form-search .btn {
+        font-size: inherit; font-family: inherit; padding: 8px; border: 1px solid #ccc;
+    }
+    .form-search input {
+        width: 100%; border-top-left-radius: 8px; border-bottom-left-radius: 8px; outline: none;
+    }
+    .form-search .btn {
+        background-color: #428bca; color: white; padding: 8px 16px; border-radius: 0;
+        border-top-right-radius: 8px; border-bottom-right-radius: 8px;
+    }
+    .form-search .btn:hover { opacity: 0.7; }
+    </style>
+</head>
+
+<body>
+    <div th:replace="~{fragments/header :: header}"></div>
+
+    <div class="single-product-area">
+        <div class="zigzag-bottom"></div>
+        <div class="container">
+            <div style="display: flex;">
+                <div style="width: 300px; padding: 0 16px;">
+                    <img style="height: 320px" th:src="${book.thumbnail}" alt="Image">
+                </div>
+                <div style="padding: 0 16px;">
+                    <h3>Thông tin sản phẩm</h3>
+                    <p><b>ISBN: </b><span th:text="${book.isbn}"></span></p>
+                    <p><b>Tên sách: </b><span th:text="${book.bookTitle}"></span></p>
+                    <p><b>Năm xuất bản: </b><span th:text="${book.publishYear}"></span></p>
+                    <p><b>Trọng lượng: </b><span th:text="${book.weight}"></span> gam</p>
+                    <p><b>Kích thước: </b><span th:text="${book.size}"></span> mm</p>
+                    <p><b>Số trang: </b><span th:text="${book.pageNumber}"></span></p>
+                    <p><b>Giá: </b><span th:text="${#numbers.formatInteger(book.price, 1, 'POINT')} + ' ₫'"></span></p>
+                    <p><b>Ngôn ngữ: </b><span th:text="${book.language != null ? book.language.languageName : ''}"></span></p>
+                    <p><b>Danh mục: </b>
+                        <a th:if="${book.category != null}"
+                           th:href="@{/category-book(CategoryID=${book.category.categoryId})}"
+                           th:text="${book.category.categoryName}">Category</a>
+                    </p>
+                    <p><b>Nhà xuất bản: </b><span th:text="${book.publish != null ? book.publish.publishName : ''}"></span></p>
+                    <p><b>Mô tả: </b><span th:text="${book.description}"></span></p>
+
+                    <div style="margin-top: 20px;" th:if="${session.Username != null}">
+                        <form th:action="@{/cart/add}" method="post">
+                            <input type="hidden" name="id" th:value="${book.isbn}">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-cart-plus"></i> Thêm vào giỏ hàng
+                            </button>
+                        </form>
+                    </div>
+                    <div style="margin-top: 20px;" th:if="${session.Username == null}">
+                        <a class="btn btn-warning" th:href="@{/sign}">
+                            Đăng nhập để mua hàng
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

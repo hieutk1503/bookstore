@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>BHT Bookstore</title>
+    <link rel="icon" href="/img/favicon.png" />
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css?family=Titillium+Web:400,200,300,700,600" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css?family=Roboto+Condensed:400,700,300" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css?family=Raleway:400,100" rel="stylesheet">
+    <!-- Bootstrap -->
+    <link rel="stylesheet" th:href="@{/Home/css/bootstrap.min.css}">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" th:href="@{/Admin-LTE/plugins/fontawesome-free/css/all.min.css}">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" th:href="@{/Home/css/owl.carousel.css}">
+    <link rel="stylesheet" th:href="@{/Home/css/ustora-style.css}">
+    <link rel="stylesheet" th:href="@{/Home/css/responsive.css}">
+
+    <style>
+    .form-search {
+        height: 120px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .form-search input, .form-search .btn {
+        font-size: inherit;
+        font-family: inherit;
+        padding: 8px;
+        border: 1px solid #ccc;
+    }
+    .form-search input {
+        width: 100%;
+        border-top-left-radius: 8px;
+        border-bottom-left-radius: 8px;
+        outline: none;
+    }
+    .form-search .btn {
+        background-color: #428bca;
+        color: white;
+        padding: 8px 16px;
+        border-radius: 0;
+        border-top-right-radius: 8px;
+        border-bottom-right-radius: 8px;
+    }
+    .form-search .btn:hover {
+        opacity: 0.7;
+    }
+    </style>
+</head>
+
+<body>
+    <!-- Header -->
+    <div th:replace="~{fragments/header :: header}"></div>
+
+    <div class="slider-area">
+        <!-- Slider -->
+        <div class="block-slider block-slider4">
+            <ul class="" id="bxslider-home4">
+                <li th:each="slider : ${sliders}">
+                    <img th:src="${slider.thumbnail}" alt="Slide">
+                    <div class="caption-group">
+                        <h2 class="caption title" th:text="${slider.sliderName}">Slider</h2>
+                        <h4 class="caption subtitle" th:text="${slider.description}">Description</h4>
+                    </div>
+                </li>
+            </ul>
+        </div>
+        <!-- ./Slider -->
+    </div> <!-- End slider area -->
+
+    <div class="promo-area">
+        <div class="zigzag-bottom"></div>
+        <div class="container">
+            <div class="row">
+                <div class="col-md-3 col-sm-6">
+                    <div class="single-promo promo1">
+                        <i class="fas fa-sync"></i>
+                        <p>Hoàn trả 30 ngày</p>
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-6">
+                    <div class="single-promo promo2">
+                        <i class="fas fa-truck"></i>
+                        <p>Miễn phí vận chuyển</p>
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-6">
+                    <div class="single-promo promo3">
+                        <i class="fas fa-lock"></i>
+                        <p>Thanh toán an toàn</p>
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-6">
+                    <div class="single-promo promo4">
+                        <i class="fas fa-gift"></i>
+                        <p>Quà tặng khuyến mãi</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div> <!-- End promo area -->
+
+    <div class="maincontent-area">
+        <div class="zigzag-bottom"></div>
+        <div class="container">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="latest-product">
+                        <h2 class="section-title">Sản phẩm mới nhất</h2>
+                        <div class="product-carousel">
+                            <div class="single-product" th:each="book : ${latestBooks}">
+                                <div class="product-f-image">
+                                    <img th:src="${book.thumbnail}" alt="">
+                                    <div class="product-hover">
+                                        <form th:if="${session.Username != null}" th:action="@{/cart/add}" method="post" style="display:inline;">
+                                            <input type="hidden" name="id" th:value="${book.isbn}">
+                                            <button type="submit" class="add-to-cart-link" style="border:none;background:none;padding:0;">
+                                                <i class="fa fa-shopping-cart"></i> Thêm vào giỏ
+                                            </button>
+                                        </form>
+                                        <a th:if="${session.Username == null}" th:href="@{/sign}" class="add-to-cart-link">
+                                            <i class="fa fa-shopping-cart"></i> Đăng nhập để mua
+                                        </a>
+                                        <a th:href="@{/book-details(id=${book.isbn})}" class="view-details-link">
+                                            <i class="fa fa-link"></i> Chi tiết
+                                        </a>
+                                    </div>
+                                </div>
+                                <h2><a th:href="@{/book-details(id=${book.isbn})}" th:text="${book.bookTitle}">Book Title</a></h2>
+                                <div class="product-carousel-price">
+                                    <ins th:text="${#numbers.formatInteger(book.price, 1, 'POINT')} + ' ₫'">0 ₫</ins>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div> <!-- End main content area -->
+
+    <!-- Footer -->
+    <div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

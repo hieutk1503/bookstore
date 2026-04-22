@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<!-- Fragment: header -->
+<header th:fragment="header">
+    <div class="header-area">
+        <div class="container">
+            <div class="user-menu">
+                <ul>
+                    <li th:if="${session.Role != null and session.Role == 1}">
+                        <a href="#"><i class="fas fa-user-shield"></i> Trang quản trị</a>
+                    </li>
+                    <li th:if="${session.Role != null}">
+                        <a th:href="@{/profile}"><i class="fas fa-user"></i> <span th:text="${session.DisplayName}">User</span></a>
+                    </li>
+                    <li th:if="${session.Role != null}">
+                        <a th:href="@{/logout}"><i class="fas fa-sign-in-alt"></i> Đăng xuất</a>
+                    </li>
+                    <li th:if="${session.Role == null}">
+                        <a th:href="@{/sign}"><i class="fas fa-sign-in-alt"></i> Đăng nhập</a>
+                    </li>
+                    <li th:if="${session.Role == null}">
+                        <a th:href="@{/sign}"><i class="fas fa-user"></i> Đăng ký</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div> <!-- End header area -->
+
+    <div class="site-branding-area">
+        <div class="container">
+            <div class="row">
+                <div class="col-sm-3">
+                    <div class="logo">
+                        <h1><a th:href="@{/}"><img src="/img/bht_bookstore_logo.png" style="height: 60px"></a></h1>
+                    </div>
+                </div>
+
+                <form class="col-sm-6 form-search" th:action="@{/shop}" method="get">
+                    <input name="keyword" placeholder="Từ khoá">
+                    <button class="btn"><i class="glyphicon glyphicon-search"></i></button>
+                </form>
+
+                <div class="col-sm-3">
+                    <div class="shopping-item">
+                        <a th:href="@{/cart}">Giỏ hàng - <span class="cart-amunt" th:text="${#numbers.formatInteger(cartTotal != null ? cartTotal : 0, 1, 'POINT')} + ' ₫'">0 ₫</span>
+                            <i class="fa fa-shopping-cart"></i>
+                            <span class="product-count" th:text="${cartCount != null ? cartCount : 0}">0</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div> <!-- End site branding area -->
+
+    <div class="mainmenu-area">
+        <div class="container">
+            <div class="row">
+                <div class="navbar-header">
+                    <button type="button" class="navbar-toggle" data-toggle="collapse" data-target=".navbar-collapse">
+                        <span class="sr-only">Toggle navigation</span>
+                        <span class="icon-bar"></span>
+                        <span class="icon-bar"></span>
+                        <span class="icon-bar"></span>
+                    </button>
+                </div>
+                <div class="navbar-collapse collapse">
+                    <ul class="nav navbar-nav">
+                        <li><a th:href="@{/}">Trang chủ</a></li>
+                        <li><a th:href="@{/shop}">Mua hàng</a></li>
+                        <li><a th:href="@{/category-book}">Danh mục</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div> <!-- End mainmenu area -->
+</header>
+</html>
